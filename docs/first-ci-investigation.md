@@ -58,3 +58,5 @@ Open **My investigation** (**Minha investigação**) and import the JSON report 
 ## Try it in your repository
 
 Copy the [example workflow](examples/diagnose-ci.yml) into `.github/workflows/`. Change `Qualidade` to the exact name of your upstream CI workflow. Once the diagnosis workflow is on the default branch, trigger a CI failure that publishes a check annotation. Download the `forgelab-case` artifact and import its `case.json` into the workbench. Compare the finding to the original check and record what you would verify next.
+
+For a complete external-repository example, see the [integration validation record](external-integration-validation.md), its public failing and diagnosis runs, and the [preserved case JSON](examples/external-integration-case.json).
