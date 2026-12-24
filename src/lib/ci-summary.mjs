@@ -3,7 +3,7 @@ import { parseRun } from './ci-diagnostics.mjs';
 
 const LIMIT = 20;
 
-function plain(value, max = 500) {
+export function plain(value, max = 500) {
   const text = String(value ?? '').replace(/[\x00-\x1f\x7f]/g, ' ').trim().slice(0, max);
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/([\\`*_{}\[\]()#+.!|])/g, '\\$1');

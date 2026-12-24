@@ -73,6 +73,13 @@ Generate a case from a public run without opening the website:
 node bin/devstart.mjs ci https://github.com/brunnojob/devstart-lab/actions/runs/38196511827/attempts/1 --case > case.json
 ```
 
+Render an exported `forgelab-case-v1` artifact offline. Use `-` to read standard input, or give a file path. Markdown is the default. Invalid JSON and unsupported case versions exit with status 2.
+
+```sh
+cat case.json | node bin/devstart.mjs render - --format md
+node bin/devstart.mjs render case.json --format table
+```
+
 `scan` mode uses JDK 21 for the local Java engine; Roslyn analysis uses .NET 10. [Development and installation details](docs/forge-lab.md)
 
 ## Contribute a real case
