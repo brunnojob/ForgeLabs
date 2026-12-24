@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { buildRoslyn, scan } from './scan.mjs';
+import { renderCase } from './render.mjs';
 import { checkEvidence, packageCase, reviewPatch } from '../src/lib/workbench.mjs';
 import { diagnoseRun, guidance } from '../src/lib/ci-diagnostics.mjs';
 
 const [command, url, ...flags] = process.argv.slice(2);
-if (['scan', 'diff', 'build-roslyn'].includes(command)) {
+if (['scan', 'diff', 'build-roslyn', 'render'].includes(command)) {
   try {
+    if (command === 'render') renderCase(url, flags);
     if (command === 'scan') console.log(JSON.stringify(scan([url, ...flags]), null, 2));
     if (command === 'build-roslyn') buildRoslyn();
     if (command === 'diff') {
