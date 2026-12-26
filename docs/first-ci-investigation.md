@@ -82,6 +82,11 @@ The 4999-cent test checks that the fix still charges shipping below the threshol
 
 </details>
 
+## Investigate a lint annotation
+
+[Try the Ruff F601 exercise](examples/ruff-shipping.md). Can you remove a
+duplicate dictionary key and still give customers both shipping options?
+
 ## Generate the public typecheck case from the CLI
 
 From the ForgeLabs checkout, run:

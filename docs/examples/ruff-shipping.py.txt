@@ -1,0 +1,9 @@
+shipping_days = {
+    "standard": 5,
+    "standard": 2,
+}
+
+expected = {"standard": 5, "express": 2}
+if shipping_days != expected:
+    raise SystemExit(f"Expected {expected}, got {shipping_days}")
+print("Standard: 5 days. Express: 2 days.")

@@ -1,0 +1,19 @@
+{
+  "schema": "forgelab-case-v1",
+  "findings": [
+    {
+      "kind": "ci",
+      "title": "ruff (F601)",
+      "path": "docs/examples/ruff-shipping.py.txt",
+      "line": 3,
+      "endLine": 3,
+      "detail": "F601 Dictionary key literal `\"standard\"` repeated",
+      "next": "Check both delivery times after the lint fix. Standard should take 5 days and express should take 2.",
+      "source": ""
+    }
+  ],
+  "notes": [
+    "Local Ruff 0.17.7 GitHub output reported col=5 and endColumn=15. The path is relative to the checkout. There is no hosted run or commit link."
+  ],
+  "plan": "Hypothesis: the second entry was meant for express shipping. Rename its key and rerun Ruff and the delivery time check."
+}
