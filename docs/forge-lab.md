@@ -10,6 +10,19 @@ Uma bancada open source que transforma exercícios, diffs, checks e análise de 
 
 Em **Minha investigação**, você pode adicionar várias fontes e exportar um caso JSON ou a revisão Markdown. O JSON da bancada e da CLI usa `forgelab-case-v1`. As evidências e o plano ficam em memória até a exportação. A trilha usa a mesma chave de progresso local da versão anterior.
 
+## Gerar um `case.json`
+
+Para integrar outro reporter, valide a saída com o [JSON Schema v1](../schemas/case-v1.schema.json) (Draft 7).
+O [exemplo mínimo](examples/minimal-case.json) registra um job sem anotações. Nesse caso, use `findings: []`
+e descreva a falha em `notes`, uma lista obrigatória de textos que pode ficar vazia.
+O campo opcional `plan` guarda a hipótese e os passos de verificação.
+
+Para cada [anotação de CI](examples/typecheck-case.json), use `kind: "ci"`, o nome do job em `title`,
+a mensagem em `detail` e a verificação sugerida em `next`. Use `path: ""` quando faltar o arquivo
+e `null` para cada linha desconhecida (`line` ou `endLine`). As linhas começam em 1.
+Se houver um link para o arquivo no GitHub, use em `source` o SHA completo do commit.
+Caso contrário, omita `source` ou use `""`. A bancada ignora campos extras na importação.
+
 ## CLI
 
 Execute com Node.js 22 ou mais recente. O modo `scan` usa JDK 21 e compila o motor incluído na primeira execução.

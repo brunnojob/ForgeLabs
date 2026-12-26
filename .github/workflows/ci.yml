@@ -23,9 +23,11 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: npm run build
-      - name: Install browser verification tools
-        run: |
-          npm install --prefix .qa --no-save --ignore-scripts --no-audit --no-fund playwright@1.64.0
-          node .qa/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Install verification tools
+        run: npm install --prefix .qa --no-save --ignore-scripts --no-audit --no-fund playwright@1.64.0 ajv@8.20.0
+      - name: Validate case exports against the v1 schema
+        run: node --test scripts/test-case-schema.mjs
+      - name: Install Chromium
+        run: node .qa/node_modules/playwright/cli.js install --with-deps chromium
       - name: Verify main application in Chromium
         run: node scripts/test-app-browser.mjs

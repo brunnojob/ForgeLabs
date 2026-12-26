@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ForgeLabs investigation case v1",
+  "type": "object",
+  "required": ["schema", "findings", "notes"],
+  "properties": {
+    "schema": { "const": "forgelab-case-v1" },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/finding" }
+    },
+    "notes": {
+      "description": "Free-form observations, including failed jobs without check annotations.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "plan": {
+      "description": "Hypothesis and verification steps for the investigation.",
+      "type": "string"
+    }
+  },
+  "definitions": {
+    "lineNumber": {
+      "description": "One-based line number, or null if the location is unknown.",
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "finding": {
+      "type": "object",
+      "required": ["kind", "title", "path", "line", "endLine", "detail", "next"],
+      "properties": {
+        "kind": { "enum": ["review", "ci", "maintenance", "impact", "artifact", "plan"] },
+        "title": { "type": "string" },
+        "path": {
+          "description": "Reported file path, or an empty string if unavailable.",
+          "type": "string"
+        },
+        "line": { "$ref": "#/definitions/lineNumber" },
+        "endLine": { "$ref": "#/definitions/lineNumber" },
+        "detail": { "description": "Observed diagnostic or evidence.", "type": "string" },
+        "next": { "description": "Suggested verification step.", "type": "string" },
+        "source": {
+          "description": "GitHub blob URL pinned to a commit, or an empty string if unavailable.",
+          "type": "string",
+          "pattern": "^(?:https://github\\.com/[\\w.-]+/[\\w.-]+/blob/[a-fA-F0-9]{40}/\\S+)?$"
+        }
+      }
+    }
+  }
+}
