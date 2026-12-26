@@ -11,7 +11,7 @@ import { projects } from '../data/projects';
 import { projectEnglish } from '../data/projects.en';
 import { labs } from '../data/forge-labs';
 import { diagnoseRun } from '../lib/ci-diagnostics.mjs';
-import { checkEvidence, packageCase, readCase, reviewPatch, scanEvidence, type Finding, type Kind } from '../lib/workbench.mjs';
+import { checkEvidence, MAX_CASE_BYTES, packageCase, readCase, reviewPatch, scanEvidence, type Finding, type Kind } from '../lib/workbench.mjs';
 
 const base = import.meta.env.BASE_URL;
 const asset = `${base}forge-lab/`;
@@ -268,7 +268,7 @@ async function collect(sample: boolean) {
       report = reviewPatch(diff.value);
     } else {
       const selected = file.files?.[0];
-      if (!selected || selected.size > 5_000_000) throw new Error(t('Escolha um JSON de até 5 MB.', 'Choose a JSON file up to 5 MB.'));
+      if (!selected || selected.size > MAX_CASE_BYTES) throw new Error(t('Escolha um JSON de até 5 MB.', 'Choose a JSON file up to 5 MB.'));
       const data = JSON.parse(await selected.text());
       report = data?.schema === 'forgelab-case-v1' ? readCase(data) : scanEvidence(data, language);
     }

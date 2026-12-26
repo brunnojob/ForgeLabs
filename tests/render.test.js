@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { MAX_CASE_BYTES } from '../src/lib/workbench.mjs';
 
 const file = 'docs/examples/typecheck-case.json';
 const sample = readFileSync(file, 'utf8');
@@ -38,6 +39,37 @@ describe('render a case offline', () => {
     expect(result.stdout).not.toContain('@team');
     expect(result.stdout).not.toContain(':1');
     expect(result.stdout).toContain('missing annotation');
+  });
+
+  it('accepts exactly 5 MB and rejects input past the case limit', () => {
+    const padded = sample + ' '.repeat(MAX_CASE_BYTES - Buffer.byteLength(sample));
+    expect(render(padded, '-').status).toBe(0);
+    const oversized = render(padded + ' ', '-');
+    expect(oversized.status).toBe(2);
+    expect(oversized.stderr).toMatch(/5 MB/);
+    expect(oversized.stdout).toBe('');
+  });
+
+  it('rejects invalid UTF-8 even inside otherwise valid JSON', () => {
+    const input = Buffer.concat([
+      Buffer.from('{"schema":"forgelab-case-v1","findings":[],"notes":["'),
+      Buffer.from([0xff]),
+      Buffer.from('"]}'),
+    ]);
+    const result = render(input, '-');
+    expect(result.status).toBe(2);
+    expect(result.stderr).toMatch(/UTF-8/);
+  });
+
+  it.each(['md', 'table'])('removes terminal and directional controls from %s output', (format) => {
+    const input = JSON.stringify({
+      schema: 'forgelab-case-v1', notes: ['note\u009bX'], plan: 'verify\u202e step',
+      findings: [{ kind: 'ci', title: 'build\u001b[2J', detail: 'expected\u2066 value' }],
+    });
+    const result = render(input, '-', '--format', format);
+    expect(result.status).toBe(0);
+    expect(result.stdout).not.toMatch(/[\x1b\u009b\u202e\u2066]/u);
+    expect(result.stdout).toContain('verify');
   });
 
   it.each([

@@ -1,6 +1,29 @@
-import { readFileSync } from 'node:fs';
-import { readCase } from '../src/lib/workbench.mjs';
+import { closeSync, openSync, readSync } from 'node:fs';
+import { MAX_CASE_BYTES, readCase } from '../src/lib/workbench.mjs';
 import { plain } from '../src/lib/ci-summary.mjs';
+
+const visibleText = (text) => text.replace(/[\p{Cc}\p{Bidi_Control}]/gu, ' ');
+
+function loadCaseJson(file) {
+  const input = Buffer.alloc(MAX_CASE_BYTES + 1);
+  const fd = file === '-' ? 0 : openSync(file, 'r');
+  let size = 0;
+  try {
+    while (size < input.length) {
+      const read = readSync(fd, input, size, input.length - size, null);
+      if (read === 0) break;
+      size += read;
+    }
+  } finally {
+    if (file !== '-') closeSync(fd);
+  }
+  if (size > MAX_CASE_BYTES) throw new Error('O caso deve ter até 5 MB.');
+  try {
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(input.subarray(0, size)));
+  } catch {
+    throw new Error('JSON inválido. Use um arquivo de caso exportado pelo ForgeLabs em UTF-8.');
+  }
+}
 
 function location({ path, line, endLine }) {
   if (!path || !line) return path;
@@ -12,24 +35,19 @@ export function renderCase(file, flags) {
   if (!file || (flags.length && (flags.length !== 2 || flags[0] !== '--format')) || !['md', 'table'].includes(format)) {
     throw new Error('Uso: render <case.json|-> [--format md|table]');
   }
-  const input = readFileSync(file === '-' ? 0 : file, 'utf8');
-  let data;
-  try {
-    data = JSON.parse(input);
-  } catch {
-    throw new Error('JSON inválido. Use um arquivo de caso exportado pelo ForgeLabs.');
-  }
+  const data = loadCaseJson(file);
   if (data?.schema !== 'forgelab-case-v1') throw new Error('Formato não suportado. Esperado: forgelab-case-v1.');
   const { findings, notes, plan } = readCase(data);
   if (format === 'table') {
     console.table(findings.map((row) => ({
-      Check: row.title || row.kind, Location: location(row), Detail: row.detail, Next: row.next,
+      Check: visibleText(row.title || row.kind), Location: visibleText(location(row)),
+      Detail: visibleText(row.detail), Next: visibleText(row.next),
     })));
-    for (const text of [...notes, plan].filter(Boolean)) console.log(text.replace(/[\x00-\x1f\x7f]/g, ' '));
+    for (const text of [...notes, plan].filter(Boolean)) console.log(visibleText(text));
     return;
   }
 
-  const escape = (text) => plain(text, text.length).replace(/@/g, '&#64;');
+  const escape = (text) => plain(visibleText(text), text.length).replace(/@/g, '&#64;');
   const lines = ['## ForgeLabs', ''];
   for (const row of findings) {
     const where = location(row);

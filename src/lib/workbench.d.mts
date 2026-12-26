@@ -6,6 +6,7 @@ export interface Finding {
   detail: string; next: string; source: string;
 }
 export interface Evidence { findings: Finding[]; notes: string[] }
+export const MAX_CASE_BYTES: number;
 export function reviewPatch(diff: string): Evidence;
 export function checkEvidence(report: RunReport, language?: Language): Evidence;
 export function scanEvidence(report: unknown, language?: Language): Evidence;

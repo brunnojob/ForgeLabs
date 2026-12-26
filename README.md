@@ -73,7 +73,7 @@ Generate a case from a public run without opening the website:
 node bin/devstart.mjs ci https://github.com/brunnojob/devstart-lab/actions/runs/38196511827/attempts/1 --case > case.json
 ```
 
-Render an exported `forgelab-case-v1` artifact offline. Use `-` to read standard input, or give a file path. Markdown is the default. Invalid JSON and unsupported case versions exit with status 2.
+Render an exported `forgelab-case-v1` artifact offline. Use `-` to read standard input, or give a file path. Markdown is the default. The CLI accepts UTF-8 JSON up to 5 MB, matching the Workbench file limit. Invalid input and unsupported case versions exit with status 2.
 
 ```sh
 cat case.json | node bin/devstart.mjs render - --format md
