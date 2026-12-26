@@ -1,0 +1,5 @@
+{
+  "schema": "forgelab-case-v1",
+  "findings": [],
+  "notes": ["The test job failed without publishing annotations. Rerun the failing step locally."]
+}
