@@ -79,7 +79,22 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Generate a case from a public run without opening the website:
+Inspect a public run from the checkout:
+
+```sh
+node bin/devstart.mjs inspect https://github.com/brunnojob/devstart-lab/actions/runs/38196511827/attempts/1
+```
+
+If your project already has the `forgelabs` binary from a local package install,
+use `npx forgelabs inspect <run-url>` there. The command reads run metadata,
+jobs and check annotations without downloading logs. It prints `file:line`
+when available and reports missing locations or missing annotations.
+If GitHub limits requests, follow
+the wait time on stderr. Set `GH_TOKEN` or `GITHUB_TOKEN` in your environment
+for authenticated requests.
+
+`inspect` supports the same `--case`, `--json` and `--fail-on-error` flags as
+`ci`. To generate a case from a public run:
 
 ```sh
 node bin/devstart.mjs ci https://github.com/brunnojob/devstart-lab/actions/runs/38196511827/attempts/1 --case > case.json
