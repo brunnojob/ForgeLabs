@@ -1,6 +1,8 @@
 import { guidance } from './ci-diagnostics.mjs';
 import { analyzeDiff } from '../vendor/patchscope/engine.js';
 
+export const MAX_CASE_BYTES = 5_000_000;
+
 const kindFor = {
   patchscope: 'review', cifuse: 'ci', devrescue: 'ci', reporelief: 'maintenance',
   impact: 'impact', revscope: 'artifact', planrelay: 'plan',
