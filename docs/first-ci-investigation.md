@@ -45,7 +45,44 @@ To see a GitHub annotation, copy the
 **Sample Python test failure** from the Actions tab. The deliberately
 failing run publishes an error annotation at the same file and line.
 
-## Generate the same case from the CLI
+## Read a Vitest failure annotation
+
+This five-minute beginner exercise uses Node.js 22.12 or later and the
+[project dependencies](../CONTRIBUTING.md#work-locally). Shipping should
+be free on orders of **5000 cents or more**. From the repository root, run:
+
+```sh
+node node_modules/vitest/vitest.mjs run --config docs/examples/vitest-failure/vitest.config.js
+```
+
+The [exercise config](examples/vitest-failure/vitest.config.js) selects a
+file outside normal test discovery and enables Vitest's `github-actions`
+reporter. The 4999-cent test passes, the 5000-cent test fails and the
+command exits with status 1.
+
+**Observed:** Find the `::error` line in the local output. Vitest 5.0.3
+reports `line=12,column=42` and `AssertionError: expected false to be true`.
+[Line 12](examples/vitest-failure/shipping.js#L12) is the assertion.
+Why does returning `false` pass one test and fail the other?
+
+Import the [Vitest case](examples/vitest-case.json) in **My investigation**.
+It keeps the path relative to the repository, the reported line and the
+first line of the message. Expand **Sources and analysis limits** to see
+the column in `notes`. This example ran locally, so there is no GitHub
+run or commit link.
+
+<details>
+<summary>Hypothesis and smallest fix</summary>
+
+The comparison may exclude the exact threshold. Follow the call to
+[line 4](examples/vitest-failure/shipping.js#L4) and change
+`subtotalCents > 5000` to `subtotalCents >= 5000`. Rerun the same command
+without changing either assertion. Both tests now pass (exit status 0).
+The 4999-cent test checks that the fix still charges shipping below the threshold.
+
+</details>
+
+## Generate the public typecheck case from the CLI
 
 From the ForgeLabs checkout, run:
 
