@@ -3,6 +3,9 @@
   "version": "1.2.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "forgelabs": "bin/devstart.mjs"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && python3 scripts/secure-build.py && python3 scripts/check-build.py",

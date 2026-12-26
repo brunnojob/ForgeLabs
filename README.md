@@ -8,6 +8,18 @@
 
 [![A short walkthrough of a failed check and its source annotation](public/forge-lab/media/forge-ci-demo.gif)](https://brunnojob.github.io/ForgeLabs/?lang=en&case=ci)
 
+## Quickstart: try the CLI offline
+
+From the repository root with Node.js 22.12 or later, run the demo without installing dependencies or setting a GitHub token.
+
+```sh
+node bin/devstart.mjs --demo
+```
+
+The demo reads two synthetic checks locally. The type error points to `src/cart.ts:12`. The failed assertion has no source location, so the CLI prints `sem linha confirmada` (no confirmed line). Both checks include a suggested next step.
+
+With the local `forgelabs` binary available, you can also run `npx --offline --yes=false forgelabs --demo`.
+
 ## Try it in the browser
 
 1. [Open the guided failure](https://brunnojob.github.io/ForgeLabs/?lang=en&case=ci) and select **Load case evidence**. It uses a [public DevStart Lab run](https://github.com/brunnojob/devstart-lab/actions/runs/38196511827/attempts/1).

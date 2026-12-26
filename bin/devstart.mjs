@@ -4,8 +4,10 @@ import { buildRoslyn, scan } from './scan.mjs';
 import { renderCase } from './render.mjs';
 import { checkEvidence, packageCase, reviewPatch } from '../src/lib/workbench.mjs';
 import { diagnoseRun, guidance } from '../src/lib/ci-diagnostics.mjs';
+import { diagnoseDemo } from './demo.mjs';
 
 const [command, url, ...flags] = process.argv.slice(2);
+const demo = command === '--demo' && url === undefined;
 if (['scan', 'diff', 'build-roslyn', 'render'].includes(command)) {
   try {
     if (command === 'render') renderCase(url, flags);
@@ -20,12 +22,13 @@ if (['scan', 'diff', 'build-roslyn', 'render'].includes(command)) {
     console.error(error.message);
     process.exitCode = 2;
   }
-} else if (command !== 'ci' || !url || flags.some((flag) => flag !== '--case' && flag !== '--json' && flag !== '--fail-on-error')) {
+} else if (!demo && (command !== 'ci' || !url || flags.some((flag) => flag !== '--case' && flag !== '--json' && flag !== '--fail-on-error'))) {
+  console.error('Uso: node bin/devstart.mjs --demo');
   console.error('Uso: npm run forge -- ci <URL da execução GitHub Actions> [--json] [--fail-on-error]');
   process.exitCode = 2;
 } else {
   try {
-    const result = await diagnoseRun(url, {
+    const result = demo ? await diagnoseDemo() : await diagnoseRun(url, {
       token: process.env.GH_TOKEN || process.env.GITHUB_TOKEN,
       signal: AbortSignal.timeout(90_000),
     });
