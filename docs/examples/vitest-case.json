@@ -1,0 +1,19 @@
+{
+  "schema": "forgelab-case-v1",
+  "findings": [
+    {
+      "kind": "ci",
+      "title": "ships free at 5000 cents",
+      "path": "docs/examples/vitest-failure/shipping.js",
+      "line": 12,
+      "endLine": null,
+      "detail": "AssertionError: expected false to be true // Object.is equality",
+      "next": "Compare the 4999 and 5000 cent results. Follow the failing assertion into qualifiesForFreeShipping and check how it handles equality.",
+      "source": ""
+    }
+  ],
+  "notes": [
+    "Local Vitest 5.0.3 run with the github-actions reporter. The assertion failed at column 42. The test below the threshold passed. There is no hosted run or commit link."
+  ],
+  "plan": "Hypothesis: the comparison excludes orders exactly at the free shipping threshold. Change only the comparison and rerun both tests. Shipping should still be charged at 4999 cents and free at 5000."
+}
