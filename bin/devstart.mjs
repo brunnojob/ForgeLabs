@@ -6,6 +6,41 @@ import { checkEvidence, packageCase, reviewPatch } from '../src/lib/workbench.mj
 import { diagnoseRun, guidance } from '../src/lib/ci-diagnostics.mjs';
 import { diagnoseDemo } from './demo.mjs';
 
+// Keep partial results when a check is throttled, without issuing more requests.
+function inspectRequest() {
+  let limited = false;
+  return async (url, options) => {
+    if (limited) throw new Error('Consulta interrompida pelo limite da API do GitHub');
+    const response = await fetch(url, options);
+    if (response.status !== 403 && response.status !== 429) return response;
+
+    const retry = response.headers.get('retry-after');
+    const exhausted = response.headers.get('x-ratelimit-remaining') === '0';
+    const hasDelay = /^\d+$/.test(retry);
+    if (response.status === 403 && !exhausted && !hasDelay) {
+      // A secondary limit can be reported in JSON without rate-limit headers.
+      try {
+        const body = await response.json();
+        if (typeof body?.message !== 'string' || !/^You have exceeded a secondary rate limit\b/i.test(body.message)) return response;
+      } catch (error) {
+        if (error instanceof SyntaxError) return response;
+        throw error;
+      }
+    }
+
+    limited = true;
+    let wait = 'Aguarde pelo menos um minuto antes de tentar novamente.';
+    if (hasDelay) wait = `Aguarde ${retry} segundos antes de tentar novamente.`;
+    else if (exhausted) {
+      const reset = new Date(Number(response.headers.get('x-ratelimit-reset')) * 1000);
+      wait = reset.getTime() > 0 ? `Aguarde até ${reset.toISOString()}.` : 'Aguarde a renovação da cota.';
+    }
+    console.error(`Limite da API do GitHub atingido. ${wait}`);
+    if (!options.headers.Authorization) console.error('Para autenticar a consulta, defina GH_TOKEN ou GITHUB_TOKEN.');
+    return response;
+  };
+}
+
 const [command, url, ...flags] = process.argv.slice(2);
 const demo = command === '--demo' && url === undefined;
 if (['scan', 'diff', 'build-roslyn', 'render'].includes(command)) {
@@ -22,14 +57,16 @@ if (['scan', 'diff', 'build-roslyn', 'render'].includes(command)) {
     console.error(error.message);
     process.exitCode = 2;
   }
-} else if (!demo && (command !== 'ci' || !url || flags.some((flag) => flag !== '--case' && flag !== '--json' && flag !== '--fail-on-error'))) {
+} else if (!demo && (!['ci', 'inspect'].includes(command) || !url || flags.some((flag) => flag !== '--case' && flag !== '--json' && flag !== '--fail-on-error'))) {
   console.error('Uso: node bin/devstart.mjs --demo');
+  console.error('Uso: npx forgelabs inspect <URL da execução GitHub Actions> [--case | --json] [--fail-on-error]');
   console.error('Uso: npm run forge -- ci <URL da execução GitHub Actions> [--json] [--fail-on-error]');
   process.exitCode = 2;
 } else {
   try {
     const result = demo ? await diagnoseDemo() : await diagnoseRun(url, {
       token: process.env.GH_TOKEN || process.env.GITHUB_TOKEN,
+      request: command === 'inspect' ? inspectRequest() : undefined,
       signal: AbortSignal.timeout(90_000),
     });
     const output = { ...result, evidence: result.evidence.map((entry) => ({ ...entry, nextStep: guidance[entry.suggestion][0] })) };
