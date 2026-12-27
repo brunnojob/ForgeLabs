@@ -68,16 +68,16 @@ export async function diagnoseRun(url, { token, request = fetch, signal } = {}) 
       ...(failedStep && typeof failedStep.name === 'string' ? { step: failedStep.name } : {}),
       ...(jobUrl ? { jobUrl } : {}),
     });
-    const check = typeof job.check_run_url === 'string' &&
-      job.check_run_url.startsWith(API + repo + '/check-runs/')
-      ? job.check_run_url.slice((API + repo + '/check-runs/').length) : '';
-    if (!/^[1-9]\d*$/.test(check)) {
+    const checkPath = typeof job.check_run_url === 'string' && job.check_run_url.startsWith(API)
+      ? job.check_run_url.slice(API.length) : '';
+    const check = /^\/repos\/([\w.-]+\/[\w.-]+)\/check-runs\/([1-9]\d*)$/.exec(checkPath);
+    if (!check || check[1].toLowerCase() !== `${owner}/${repository}`.toLowerCase()) {
       missing.push(missingJob('no-check'));
       continue;
     }
     let annotations;
     try {
-      annotations = await pages(`${repo}/check-runs/${check}/annotations`, (value) => value);
+      annotations = await pages(`${repo}/check-runs/${check[2]}/annotations`, (value) => value);
     } catch (error) {
       signal?.throwIfAborted();
       incomplete = true;
