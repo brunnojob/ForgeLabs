@@ -14,6 +14,35 @@ If the failed job has **no failure annotations**, ForgeLabs lists the failing st
 
 [Download the JSON example](examples/typecheck-case.json). Open [My investigation](https://brunnojob.github.io/ForgeLabs/?lang=en&case=own), select **JSON report or case**, choose the file, and select **Add evidence**. The sample includes one annotation from the public run. Look for `src/main.ts:72` and the review plan in the imported case. This works without fetching annotations from GitHub.
 
+## Can a run fail with zero failed jobs?
+
+Compare two completed attempts of the same workflow. Would you mark both
+as successful based on `failedJobs` alone?
+
+| Attempt 1 | Run conclusion | Jobs returned by GitHub | `inspect --json` → `failedJobs` |
+| --- | --- | --- | --- |
+| [Pull request · aae469b](https://github.com/brunnojob/ForgeLabs/actions/runs/51639664193/attempts/1) | `failure` | None | 0 |
+| [Push · 77f963d](https://github.com/brunnojob/ForgeLabs/actions/runs/51947679429/attempts/1) | `success` | `verify` succeeded | 0 |
+
+From the checkout, [review the saved case](examples/zero-jobs-case.json)
+offline or query the two public attempts while they remain available.
+
+```sh
+node bin/devstart.mjs render docs/examples/zero-jobs-case.json
+node bin/devstart.mjs inspect https://github.com/brunnojob/ForgeLabs/actions/runs/51639664193/attempts/1 --json
+node bin/devstart.mjs inspect https://github.com/brunnojob/ForgeLabs/actions/runs/51947679429/attempts/1 --json
+```
+
+Read `conclusion` for the run result. For these two responses, both
+`inspect` commands exit 0. Append `--fail-on-error` to each `inspect`
+command. It then exits 1 for the pull request and 0 for the push.
+
+Could a failed job have published no annotations? Check the first
+[Jobs response](https://api.github.com/repos/brunnojob/ForgeLabs/actions/runs/51639664193/attempts/1/jobs?per_page=100&page=1).
+It returned `{"total_count":0,"jobs":[]}`. The report counts failed jobs
+only. With no job to inspect, ForgeLabs made no annotation request.
+These records cannot tell us why the run failed.
+
 ## Practice with a failing Python test
 
 This beginner example takes about five minutes and requires only Python 3.

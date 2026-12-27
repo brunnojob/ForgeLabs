@@ -1,0 +1,8 @@
+{
+  "schema": "forgelab-case-v1",
+  "findings": [],
+  "notes": [
+    "brunnojob/ForgeLabs run 51639664193, attempt 1 (aae469b): conclusion failure, failedJobs 0. The Jobs API returned total_count 0 and jobs []."
+  ],
+  "plan": "Could a failed job be missing annotations? Look for a failed job in this attempt's Jobs response. The empty list leaves no job to check and the cause unknown."
+}
