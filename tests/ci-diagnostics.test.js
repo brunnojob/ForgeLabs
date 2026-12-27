@@ -24,6 +24,29 @@ it('matches check owner and repository case-insensitively while preserving the r
   expect(report.missing).toEqual([{ job: 'other', reason: 'no-check' }]);
 });
 
+it('keeps workflow directory annotations without inventing a file location', async () => {
+  const workflow = '.github/workflows/pages.yml';
+  const sha = 'a'.repeat(40);
+  const responses = [
+    { head_sha: sha, path: workflow, conclusion: 'failure' },
+    { jobs: [{ name: 'deploy', conclusion: 'failure', check_run_url: 'https://api.github.com/repos/example/project/check-runs/456' }] },
+    ['.github', '.github/workflows', workflow, '.github/work'].map((path) => ({
+      annotation_level: 'failure', path, start_line: 20, end_line: 27, message: 'Deployment failed',
+    })),
+  ];
+  const request = async () => ({ ok: true, json: async () => responses.shift() });
+  const report = await diagnoseRun('https://github.com/example/project/actions/runs/123', { request });
+  expect(report.missing).toEqual([]);
+  expect(report.evidence).toHaveLength(4);
+  for (const row of report.evidence.slice(0, 2)) {
+    expect(row).toMatchObject({ job: 'deploy', message: 'Deployment failed', line: null, endLine: null, source: null });
+  }
+  expect(report.evidence.map(row => row.path)).toEqual(['.github', '.github/workflows', workflow, '.github/work']);
+  for (const row of report.evidence.slice(2)) {
+    expect(row.source).toBe(`https://github.com/example/project/blob/${sha}/${row.path}#L20-L27`);
+  }
+});
+
 describe('failed job without check annotations', () => {
   it('retains the actual failed step and job link without guessing a source location', async () => {
     const run = 'https://github.com/example/project/actions/runs/123';
