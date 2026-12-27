@@ -11,7 +11,7 @@ jobs:
     if: github.event.workflow_run.conclusion == 'failure'
     runs-on: ubuntu-latest
     steps:
-      - uses: brunnojob/ForgeLabs@v1.2.0
+      - uses: brunnojob/ForgeLabs@v1.3.0
         id: forgelab
       - uses: actions/upload-artifact@v4
         with:
