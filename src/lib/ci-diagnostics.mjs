@@ -50,6 +50,7 @@ export async function diagnoseRun(url, { token, request = fetch, signal } = {}) 
     return { rows, limited: true };
   }
   const metadata = await get(attemptPath);
+  const workflowPath = typeof metadata.path === 'string' ? metadata.path : '';
   const sha = /^[a-f0-9]{40}$/i.test(metadata.head_sha ?? '') ? metadata.head_sha : null;
   const activeAttempt = attempt ?? (/^[1-9]\d*$/.test(String(metadata.run_attempt)) ? String(metadata.run_attempt) : null);
   const jobsPath = activeAttempt ? `${runPath}/attempts/${activeAttempt}/jobs` : `${runPath}/jobs`;
@@ -89,8 +90,9 @@ export async function diagnoseRun(url, { token, request = fetch, signal } = {}) 
     if (!errors.length) missing.push(missingJob('no-annotation'));
     for (const item of errors) {
       const path = typeof item.path === 'string' ? item.path : '';
-      const line = Number.isSafeInteger(item.start_line) && item.start_line > 0 ? item.start_line : null;
-      const endLine = Number.isSafeInteger(item.end_line) && item.end_line >= line ? item.end_line : line;
+      const workflowDirectory = workflowPath.startsWith('.github/workflows/') && workflowPath.startsWith(path + '/');
+      const line = !workflowDirectory && Number.isSafeInteger(item.start_line) && item.start_line > 0 ? item.start_line : null;
+      const endLine = !workflowDirectory && Number.isSafeInteger(item.end_line) && item.end_line >= line ? item.end_line : line;
       const message = item.message || item.title || '';
       const encodedPath = path.split('/').map(encodeURIComponent).join('/');
       const source = sha && line && path && path.split('/').every((piece) => piece && piece !== '.' && piece !== '..')
