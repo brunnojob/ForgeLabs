@@ -1,0 +1,29 @@
+{
+  "schema": "forgelab-case-v1",
+  "findings": [
+    {
+      "kind": "ci",
+      "title": "intentional-failure",
+      "path": ".github",
+      "line": 6,
+      "endLine": 6,
+      "detail": "Process completed with exit code 1.",
+      "next": "Abra a anotação e reproduza localmente o comando do check. Registre um teste que confirme a hipótese.",
+      "source": "https://github.com/NginxL/forgelabs-integration-r05/blob/815ab88666396dbcab02faede8741497f384292e/.github#L6"
+    },
+    {
+      "kind": "ci",
+      "title": "intentional-failure",
+      "path": "scripts/check_invoice.py",
+      "line": 6,
+      "endLine": 6,
+      "detail": "Invoice total mismatch: expected 1234 cents, got 1230",
+      "next": "Abra a anotação e reproduza localmente o comando do check. Registre um teste que confirme a hipótese.",
+      "source": "https://github.com/NginxL/forgelabs-integration-r05/blob/815ab88666396dbcab02faede8741497f384292e/scripts/check_invoice.py#L6"
+    }
+  ],
+  "notes": [
+    "NginxL/forgelabs-integration-r05 · falha · 1 job(s) com falha"
+  ],
+  "plan": ""
+}
